@@ -1,0 +1,6 @@
+{
+  "name": "Aprobación 360° | Permisos Sanitarios & Bioseguridad",
+  "description": "Plataforma integral para gestión y regularización técnica de permisos de funcionamiento sanitario, planes de bioseguridad, acreditación ACESS y bóveda documental para establecimientos de salud.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
