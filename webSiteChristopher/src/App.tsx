@@ -3,35 +3,20 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ServicesSection } from './components/ServicesSection';
-import { ExpedienteForm } from './components/ExpedienteForm';
+import { CarteraForm } from './components/CarteraForm';
 import { AuditCalculator } from './components/AuditCalculator';
 import { TrackingSection } from './components/TrackingSection';
 import { TariffCalculator } from './components/TariffCalculator';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { CustomCursor } from './components/CustomCursor';
-import { ExpedienteData } from './types';
 import { MessageCircle } from 'lucide-react';
 
 export default function App() {
-  const [selectedTrackingCode, setSelectedTrackingCode] = useState<string>('');
-
-  const handleExpedienteCreated = (newExpediente: ExpedienteData) => {
-    setSelectedTrackingCode(newExpediente.codigoExpediente);
-  };
-
-  const handleGoToTracking = (codigo: string) => {
-    setSelectedTrackingCode(codigo);
-    const element = document.getElementById('rastreador');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
   const whatsappEmergencyUrl =
     'https://wa.me/593999999999?text=' +
     encodeURIComponent('Hola Aprobación 360°, requiero asistencia técnica urgente para un establecimiento de salud.');
@@ -51,12 +36,9 @@ export default function App() {
         <main className="w-full flex-1">
           <Hero />
           <ServicesSection />
-          <ExpedienteForm
-            onExpedienteCreated={handleExpedienteCreated}
-            onGoToTracking={handleGoToTracking}
-          />
+          <CarteraForm />
           <AuditCalculator />
-          <TrackingSection initialCode={selectedTrackingCode} />
+          <TrackingSection initialCode="" />
           <TariffCalculator />
           <FaqSection />
         </main>

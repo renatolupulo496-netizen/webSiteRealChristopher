@@ -1,0 +1,219 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { renderCarteraPdf } from './carteraPdf.ts';
+import type { CarteraPdfData } from './carteraPdf.ts';
+
+export interface DriveCartera extends CarteraPdfData {
+  name: string;
+  requestId: string;
+  folderPath: string[];
+}
+
+const rootId = '1bQokCjKaFrEwdRMQa7xOPcNCBVf7vbou';
+const folderType = 'application/vnd.google-apps.folder';
+const apiBase = 'https://www.googleapis.com/drive/v3';
+const uploadBase = 'https://www.googleapis.com/upload/drive/v3';
+const clientId = process.env.CARTERAS_GOOGLE_CLIENT_ID;
+const clientSecret = process.env.CARTERAS_GOOGLE_CLIENT_SECRET;
+const refreshToken = process.env.CARTERAS_GOOGLE_REFRESH_TOKEN;
+
+export const driveConfigured = Boolean(clientId && clientSecret && refreshToken);
+
+interface DriveItem {
+  id: string;
+  name: string;
+  driveId?: string;
+  inheritedPermissionsDisabled?: boolean;
+  owners?: { emailAddress: string }[];
+  appProperties?: Record<string, string>;
+}
+
+interface DrivePermission {
+  type: string;
+  emailAddress?: string;
+  view?: string;
+}
+
+export class DriveError extends Error {
+  readonly status: number;
+  readonly reason?: string;
+
+  constructor(operation: string, status: number, reason?: string) {
+    super(`${operation}: HTTP ${status}${reason ? ' ' + reason : ''}`);
+    this.status = status;
+    this.reason = reason;
+  }
+}
+
+let access: { token: string; expires: number } | undefined;
+let refreshing: Promise<string> | undefined;
+
+async function getAccessToken(): Promise<string> {
+  if (access && access.expires > Date.now()) return access.token;
+  if (!clientId || !clientSecret || !refreshToken) throw new Error('google_configuration_missing');
+  const request = new URLSearchParams({
+    client_id: clientId,
+    client_secret: clientSecret,
+    refresh_token: refreshToken,
+    grant_type: 'refresh_token',
+  });
+  refreshing ??= (async () => {
+    const response = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      body: request,
+      signal: AbortSignal.timeout(12_000),
+    });
+    if (!response.ok) throw new DriveError('oauth_refresh', response.status);
+    const grant = await response.json() as { access_token?: string; expires_in?: number };
+    if (!grant.access_token || !grant.expires_in) throw new Error('oauth_token_missing');
+    access = { token: grant.access_token, expires: Date.now() + (grant.expires_in - 60) * 1000 };
+    return access.token;
+  })().finally(() => { refreshing = undefined; });
+  return refreshing;
+}
+
+async function drive<T>(path: string, operation: string, init: RequestInit = {}, upload = false): Promise<T> {
+  const headers = new Headers(init.headers);
+  headers.set('Authorization', 'Bearer ' + await getAccessToken());
+  const response = await fetch((upload ? uploadBase : apiBase) + path, {
+    ...init,
+    headers,
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) {
+    if (response.status === 401) access = undefined;
+    const problem = await response.json().catch(() => null);
+    const value = problem?.error?.errors?.[0]?.reason ?? problem?.error?.status;
+    const reason = typeof value === 'string' && /^[a-zA-Z0-9_]+$/.test(value) ? value : undefined;
+    throw new DriveError(operation, response.status, reason);
+  }
+  return await response.json() as T;
+}
+
+const query = (value: string) => value.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+function filePath(id: string, args: Record<string, string>) {
+  return '/files/' + encodeURIComponent(id) + '?' + new URLSearchParams({ supportsAllDrives: 'true', ...args });
+}
+
+function jsonRequest(method: string, body: object): RequestInit {
+  return { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+}
+
+async function items(filter: string, folder: DriveItem) {
+  const args = new URLSearchParams({
+    q: `'${query(folder.id)}' in parents and trashed = false and ${filter}`,
+    pageSize: '100',
+    fields: 'nextPageToken,files(id,name,appProperties)',
+    supportsAllDrives: 'true',
+    includeItemsFromAllDrives: 'true',
+  });
+  if (folder.driveId) {
+    args.set('corpora', 'drive');
+    args.set('driveId', folder.driveId);
+  }
+  const result: DriveItem[] = [];
+  do {
+    const found = await drive<{ files?: DriveItem[]; nextPageToken?: string }>('/files?' + args, 'list_files');
+    result.push(...(found.files || []));
+    if (!found.nextPageToken) return result;
+    args.set('pageToken', found.nextPageToken);
+  } while (result.length < 2);
+  return result;
+}
+
+async function permissions(id: string) {
+  const root = '/files/' + encodeURIComponent(id) + '/permissions?';
+  const args = new URLSearchParams({
+    supportsAllDrives: 'true',
+    fields: 'nextPageToken,permissions(type,emailAddress,view)',
+    pageSize: '100',
+  });
+  const entries: DrivePermission[] = [];
+  for (;;) {
+    const result = await drive<{ permissions?: DrivePermission[]; nextPageToken?: string }>(root + args, 'list_permissions');
+    entries.push(...(result.permissions || []));
+    if (!result.nextPageToken) return entries.filter((item) => item.view !== 'metadata');
+    args.set('pageToken', result.nextPageToken);
+  }
+}
+
+const generalAccess = (entries: DrivePermission[]) => entries.some((item) => item.type === 'anyone' || item.type === 'domain');
+
+async function destination(path: string[]) {
+  let parent = await drive<DriveItem>(filePath(rootId, { fields: 'id,name,driveId,owners(emailAddress)' }), 'read_destination');
+  const publicRoot = generalAccess(await permissions(rootId));
+  const owners = parent.owners?.map((owner) => owner.emailAddress).filter(Boolean) ?? [];
+  if (publicRoot && !parent.driveId && !owners.length) throw new Error('destination_owner_missing');
+  for (const [index, name] of path.entries()) {
+    const matches = await items(`mimeType = '${folderType}' and name = '${query(name)}'`, parent);
+    if (matches.length > 1) throw new Error('category_folder_ambiguous');
+    let child = matches[0];
+    if (!child) {
+      child = await drive<DriveItem>('/files?supportsAllDrives=true&fields=id,name', 'create_category',
+        jsonRequest('POST', { name, mimeType: folderType, parents: [parent.id] }));
+      if (publicRoot && index === 0) {
+        const id = child.id;
+        const safe = await drive<DriveItem>(filePath(id, { fields: 'inheritedPermissionsDisabled' }), 'restrict_category',
+          jsonRequest('PATCH', { inheritedPermissionsDisabled: true }));
+        if (!safe.inheritedPermissionsDisabled) throw new Error('category_access_unverified');
+        const current = await permissions(id);
+        for (const emailAddress of owners) {
+          if (current.some((permission) => permission.emailAddress === emailAddress)) continue;
+          await drive('/files/' + encodeURIComponent(id) + '/permissions?supportsAllDrives=true&sendNotificationEmail=false',
+            'preserve_owner_access', jsonRequest('POST', { type: 'user', role: 'reader', emailAddress }));
+        }
+      }
+    }
+    child.driveId = parent.driveId;
+    const current = await permissions(child.id);
+    if (generalAccess(current)) throw new Error('category_folder_not_private');
+    if (publicRoot && index === 0 && owners.some((email) => !current.some((permission) => permission.emailAddress === email))) {
+      throw new Error('category_owner_access_unverified');
+    }
+    parent = child;
+  }
+  return parent;
+}
+
+async function uploadCartera(data: DriveCartera) {
+  const folder = await destination(data.folderPath);
+  const checksum = createHash('sha256').update(data.logo.bytes).update(JSON.stringify([
+    data.establishment, data.company, data.category, data.columns, data.rows,
+  ])).digest('hex');
+  const existing = await items(`appProperties has { key='cartera_id' and value='${query(data.requestId)}' }`, folder);
+  if (existing.length > 1 || (existing.length === 1 && existing[0].appProperties?.cartera_hash !== checksum)) {
+    throw new Error('submission_conflict');
+  }
+  let file = existing[0];
+  if (!file) {
+    const pdf = renderCarteraPdf(data);
+    const boundary = 'cartera_' + randomUUID();
+    const metadata = JSON.stringify({
+      name: data.name,
+      mimeType: 'application/pdf',
+      parents: [folder.id],
+      appProperties: { cartera_id: data.requestId, cartera_hash: checksum },
+    });
+    const payload = Buffer.concat([
+      Buffer.from(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n--${boundary}\r\nContent-Type: application/pdf\r\n\r\n`),
+      pdf,
+      Buffer.from(`\r\n--${boundary}--\r\n`),
+    ]);
+    file = await drive<DriveItem>('/files?uploadType=multipart&supportsAllDrives=true&fields=id,name', 'upload_pdf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'multipart/related; boundary=' + boundary },
+      body: new Uint8Array(payload),
+    }, true);
+  }
+  return { name: file.name, url: `https://drive.google.com/file/d/${file.id}/view` };
+}
+
+const byCategory = new Map<string, Promise<unknown>>();
+
+export function saveCartera(data: DriveCartera) {
+  const key = data.folderPath[0];
+  const previous = byCategory.get(key) ?? Promise.resolve();
+  const task = previous.catch(() => {}).then(() => uploadCartera(data));
+  byCategory.set(key, task);
+  return task.finally(() => { if (byCategory.get(key) === task) byCategory.delete(key); });
+}
