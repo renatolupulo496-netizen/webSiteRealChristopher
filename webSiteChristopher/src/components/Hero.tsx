@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowRight, CheckCircle, Shield, Award, Clock, FileCheck } from 'lucide-react';
 import { ThreeCanvas } from './ThreeCanvas';
 
 export const Hero: React.FC = () => {
+  const [isIntroductionVisible, setIsIntroductionVisible] = useState(true);
+
   return (
     <section id="inicio" className="relative min-h-[88vh] w-full flex flex-col justify-center items-center text-center overflow-hidden pt-8 pb-16">
       {/* 3D Three.js Background canvas */}
@@ -10,27 +12,39 @@ export const Hero: React.FC = () => {
 
       {/* Hero content container */}
       <div className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-8 flex flex-col items-center">
-        {/* Top pill badge */}
-        <div className="inline-flex items-center space-x-2.5 px-4 py-1.5 rounded-full glass-card mb-6 border border-cyan-500/30">
-          <span className="w-2 h-2 rounded-full bg-cyan-400" />
-          <span className="text-xs sm:text-sm font-mono uppercase tracking-widest text-slate-200">
-            Habilitación Sanitaria Oficial ACESS · MSP · Bomberos
-          </span>
+        <div id="presentacion-inicio" hidden={!isIntroductionVisible}>
+          {/* Top pill badge */}
+          <div className="inline-flex items-center space-x-2.5 px-4 py-1.5 rounded-full glass-card mb-6 border border-cyan-500/30">
+            <span className="w-2 h-2 rounded-full bg-cyan-400" />
+            <span className="text-xs sm:text-sm font-mono uppercase tracking-widest text-slate-200">
+              Habilitación Sanitaria Oficial ACESS · MSP · Bomberos
+            </span>
+          </div>
+
+          {/* Main Title */}
+          <h1 className="font-display text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-white mb-6 leading-[1.08] max-w-4xl mx-auto">
+            TU PERMISO DE FUNCIONAMIENTO <br className="hidden sm:block" />
+            <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+              EN BUENAS MANOS
+            </span>
+          </h1>
+
+          {/* Subtitle */}
+          <p className="text-sm sm:text-base md:text-lg text-slate-300/90 max-w-2xl mx-auto mb-6 font-light leading-relaxed">
+            Regularización técnica, planos sanitarios, protocolos de bioseguridad y gestión de expedientes
+            para consultorios médicos, laboratorios clínicos, centros de especialidades y farmacias en todo el Ecuador.
+          </p>
         </div>
 
-        {/* Main Title */}
-        <h1 className="font-display text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-white mb-6 leading-[1.08] max-w-4xl">
-          TU PERMISO DE FUNCIONAMIENTO <br className="hidden sm:block" />
-          <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
-            EN BUENAS MANOS
-          </span>
-        </h1>
-
-        {/* Subtitle */}
-        <p className="text-sm sm:text-base md:text-lg text-slate-300/90 max-w-2xl mb-10 font-light leading-relaxed">
-          Regularización técnica, planos sanitarios, protocolos de bioseguridad y gestión de expedientes
-          para consultorios médicos, laboratorios clínicos, centros de especialidades y farmacias en todo el Ecuador.
-        </p>
+        <button
+          type="button"
+          aria-controls="presentacion-inicio"
+          aria-expanded={isIntroductionVisible}
+          onClick={() => setIsIntroductionVisible((visible) => !visible)}
+          className="mb-6 rounded-lg px-3 py-2 text-sm font-semibold text-slate-300 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400"
+        >
+          {isIntroductionVisible ? 'Ocultar presentación' : 'Mostrar presentación'}
+        </button>
 
         {/* Call to actions */}
         <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto justify-center items-center mb-14">
@@ -47,12 +61,6 @@ export const Hero: React.FC = () => {
           >
             <CheckCircle className="w-4 h-4 text-emerald-400" />
             <span>Auditoría 360° Gratuita</span>
-          </a>
-          <a
-            href="#tarifario"
-            className="w-full sm:w-auto px-6 py-4 rounded-xl font-mono font-semibold text-xs sm:text-sm uppercase tracking-wider bg-slate-900/80 border border-slate-700 text-slate-300 hover:text-white hover:border-slate-500 transition-all"
-          >
-            Simular Tarifas
           </a>
         </div>
 

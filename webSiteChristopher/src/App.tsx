@@ -10,7 +10,6 @@ import { ServicesSection } from './components/ServicesSection';
 import { CarteraForm } from './components/CarteraForm';
 import { AuditCalculator } from './components/AuditCalculator';
 import { TrackingSection } from './components/TrackingSection';
-import { TariffCalculator } from './components/TariffCalculator';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { CustomCursor } from './components/CustomCursor';
@@ -39,7 +38,6 @@ export default function App() {
           <CarteraForm />
           <AuditCalculator />
           <TrackingSection initialCode="" />
-          <TariffCalculator />
           <FaqSection />
         </main>
 

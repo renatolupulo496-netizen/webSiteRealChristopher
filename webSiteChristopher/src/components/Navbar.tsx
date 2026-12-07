@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldCheck, Menu, X, FileText, CheckCircle2, PhoneCall, Search, Calculator } from 'lucide-react';
+import { ShieldCheck, Menu, X, FileText, CheckCircle2, PhoneCall, Search } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -45,10 +45,6 @@ export const Navbar: React.FC = () => {
           <a href="#rastreador" className="hover:text-teal-300 transition-colors flex items-center gap-1.5">
             <Search className="w-3.5 h-3.5 text-teal-400" />
             Rastrear Trámite
-          </a>
-          <a href="#tarifario" className="hover:text-emerald-300 transition-colors flex items-center gap-1.5">
-            <Calculator className="w-3.5 h-3.5 text-emerald-300" />
-            Tarifas ACESS
           </a>
         </nav>
 
@@ -104,13 +100,6 @@ export const Navbar: React.FC = () => {
             className="block py-2 text-slate-300 hover:text-teal-400 border-b border-white/5"
           >
             4. Rastrear Expediente
-          </a>
-          <a
-            href="#tarifario"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block py-2 text-slate-300 hover:text-emerald-400 border-b border-white/5"
-          >
-            5. Simulador Tarifario ACESS
           </a>
           <a
             href={whatsappUrl}
