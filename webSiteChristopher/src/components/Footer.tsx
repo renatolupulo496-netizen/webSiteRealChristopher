@@ -136,12 +136,12 @@ export const Footer: React.FC = () => {
 
             <div className="pt-2">
               <a
-                href="https://wa.me/593999999999?text=Hola,%20solicito%20asistencia%20t%C3%A9cnica."
+                href="https://wa.me/593992908881?text=Hola,%20solicito%20asistencia%20t%C3%A9cnica."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-2.5 px-4 rounded-xl font-mono text-[11px] font-bold uppercase tracking-wider bg-slate-900 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10 flex items-center justify-center gap-1.5 transition-all"
               >
-                <span>Guardia de Urgencias 24/7</span>
+                <span>Contáctanos</span>
               </a>
             </div>
           </div>

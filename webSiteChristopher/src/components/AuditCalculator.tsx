@@ -239,7 +239,7 @@ export const AuditCalculator: React.FC = () => {
               </a>
 
               <a
-                href={`https://wa.me/593999999999?text=${whatsappMessage}`}
+                href={`https://wa.me/593992908881?text=${whatsappMessage}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-3 px-4 rounded-xl font-mono text-xs uppercase tracking-wider glass-card text-white hover:border-cyan-400 flex items-center justify-center gap-2"

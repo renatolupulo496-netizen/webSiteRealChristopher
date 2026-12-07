@@ -40,7 +40,7 @@ export function supportsCarteraText(value: string) {
   });
 }
 
-function pdfText(value: string) {
+export function pdfText(value: string) {
   return Array.from(value.normalize('NFC'), (character) => {
     const point = character.codePointAt(0)!;
     const extra = character === '·' ? -1 : winAnsiExtra.indexOf(character);
@@ -140,6 +140,10 @@ export function renderCarteraPdf(data: CarteraPdfData): Buffer {
     objects.push(stream('', Buffer.from(contents.join('\n'))));
   });
 
+  return serializePdf(objects);
+}
+
+export function serializePdf(objects: (string | Buffer)[], trailerFields = '') {
   const chunks = [Buffer.from('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n', 'latin1')];
   let offset = chunks[0].length;
   const offsets: number[] = [];
@@ -149,6 +153,6 @@ export function renderCarteraPdf(data: CarteraPdfData): Buffer {
     chunks.push(block);
     offset += block.length;
   });
-  chunks.push(Buffer.from(`xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((entry) => String(entry).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${offset}\n%%EOF\n`));
+  chunks.push(Buffer.from(`xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((entry) => String(entry).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R${trailerFields} >>\nstartxref\n${offset}\n%%EOF\n`));
   return Buffer.concat(chunks);
 }

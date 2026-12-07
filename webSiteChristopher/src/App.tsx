@@ -17,7 +17,7 @@ import { MessageCircle } from 'lucide-react';
 
 export default function App() {
   const whatsappEmergencyUrl =
-    'https://wa.me/593999999999?text=' +
+    'https://wa.me/593992908881?text=' +
     encodeURIComponent('Hola Aprobación 360°, requiero asistencia técnica urgente para un establecimiento de salud.');
 
   return (

@@ -5,7 +5,7 @@ export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const whatsappUrl =
-    'https://wa.me/593999999999?text=' +
+    'https://wa.me/593992908881?text=' +
     encodeURIComponent(
       'Hola Aprobación 360°, requiero asesoría técnica para la regularización y permiso de funcionamiento sanitario de mi establecimiento.'
     );
@@ -30,13 +30,16 @@ export const Navbar: React.FC = () => {
         </a>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center space-x-7 text-xs font-mono uppercase tracking-widest text-slate-300">
+        <nav className="hidden lg:flex items-center space-x-5 text-xs font-mono uppercase tracking-widest text-slate-300">
           <a href="#servicios" className="hover:text-cyan-400 transition-colors flex items-center gap-1.5">
             Servicios
           </a>
           <a href="#expediente-section" className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
             <FileText className="w-3.5 h-3.5 text-emerald-400" />
             Expediente
+          </a>
+          <a href="/establecimientos.html" className="hover:text-emerald-300 transition-colors">
+            Mi establecimiento
           </a>
           <a href="#diagnostico" className="hover:text-cyan-300 transition-colors flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400" />
@@ -57,7 +60,7 @@ export const Navbar: React.FC = () => {
             className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.35)] hover:scale-105 active:scale-95 transition-all"
           >
             <PhoneCall className="w-3.5 h-3.5" />
-            Asesoría Directa
+            Contáctanos
           </a>
 
           <button
@@ -88,6 +91,12 @@ export const Navbar: React.FC = () => {
             2. Ingresar Expediente & Bóveda
           </a>
           <a
+            href="/establecimientos.html"
+            className="block py-2 text-slate-300 hover:text-emerald-300 border-b border-white/5"
+          >
+            Mi establecimiento
+          </a>
+          <a
             href="#diagnostico"
             onClick={() => setMobileMenuOpen(false)}
             className="block py-2 text-cyan-300 border-b border-white/5"
@@ -109,7 +118,7 @@ export const Navbar: React.FC = () => {
             className="w-full mt-4 flex items-center justify-center gap-2 py-3 rounded-xl font-bold bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-lg text-center"
           >
             <PhoneCall className="w-4 h-4" />
-            Asesoría Inmediata por WhatsApp
+            Contáctanos
           </a>
         </div>
       )}

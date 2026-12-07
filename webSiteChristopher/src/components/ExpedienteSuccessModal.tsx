@@ -30,7 +30,7 @@ export const ExpedienteSuccessModal: React.FC<SuccessModalProps> = ({
       `Estimado Director Técnico, he registrado mi expediente en la plataforma web y requiero asignación de perito para inicio inmediato.`
   );
 
-  const whatsappUrl = `https://wa.me/593999999999?text=${whatsappMessage}`;
+  const whatsappUrl = `https://wa.me/593992908881?text=${whatsappMessage}`;
 
   const handlePrint = () => {
     window.print();

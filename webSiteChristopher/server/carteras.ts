@@ -1,3 +1,4 @@
+import { establishmentRequest } from './establishments.ts';
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { jpegDimensions, supportsCarteraText } from './carteraPdf.ts';
@@ -173,6 +174,9 @@ async function submission(request: IncomingMessage, response: ServerResponse) {
 }
 
 export const carterasServer = createServer((request, response) => {
+  if (request.url?.startsWith('/api/carteras/establecimientos/')) {
+    return void establishmentRequest(request, response, publicOrigin);
+  }
   if (request.method === 'GET' && request.url === '/api/carteras/health') {
     return json(response, driveConfigured ? 200 : 503, { ready: driveConfigured });
   }

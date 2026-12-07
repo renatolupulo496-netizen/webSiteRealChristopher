@@ -283,7 +283,7 @@ export const TrackingSection: React.FC<TrackingSectionProps> = ({ initialCode = 
             </div>
 
             <a
-              href={`https://wa.me/593999999999?text=${encodeURIComponent(
+              href={`https://wa.me/593992908881?text=${encodeURIComponent(
                 `Hola, requiero consultar el estado de mi expediente ${currentRecord.codigoExpediente} (${currentRecord.razonSocial}).`
               )}`}
               target="_blank"

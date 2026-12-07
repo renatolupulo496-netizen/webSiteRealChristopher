@@ -187,33 +187,73 @@ async function uploadCartera(data: DriveCartera) {
   let file = existing[0];
   if (!file) {
     const pdf = renderCarteraPdf(data);
-    const boundary = 'cartera_' + randomUUID();
-    const metadata = JSON.stringify({
+    file = await uploadPdf(pdf, {
       name: data.name,
       mimeType: 'application/pdf',
       parents: [folder.id],
       appProperties: { cartera_id: data.requestId, cartera_hash: checksum },
     });
-    const payload = Buffer.concat([
-      Buffer.from(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n--${boundary}\r\nContent-Type: application/pdf\r\n\r\n`),
-      pdf,
-      Buffer.from(`\r\n--${boundary}--\r\n`),
-    ]);
-    file = await drive<DriveItem>('/files?uploadType=multipart&supportsAllDrives=true&fields=id,name', 'upload_pdf', {
-      method: 'POST',
-      headers: { 'Content-Type': 'multipart/related; boundary=' + boundary },
-      body: new Uint8Array(payload),
-    }, true);
   }
   return { name: file.name, url: `https://drive.google.com/file/d/${file.id}/view` };
 }
 
 const byCategory = new Map<string, Promise<unknown>>();
 
-export function saveCartera(data: DriveCartera) {
-  const key = data.folderPath[0];
+function enqueueDriveWrite<T>(key: string, write: () => Promise<T>) {
   const previous = byCategory.get(key) ?? Promise.resolve();
-  const task = previous.catch(() => {}).then(() => uploadCartera(data));
+  const task = previous.catch(() => {}).then(write);
   byCategory.set(key, task);
   return task.finally(() => { if (byCategory.get(key) === task) byCategory.delete(key); });
+}
+
+async function uploadPdf(pdf: Buffer, properties: object, updateId?: string) {
+  const boundary = 'aprobacion_' + randomUUID();
+  const payload = Buffer.concat([
+    Buffer.from('--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
+      JSON.stringify(properties) + '\r\n--' + boundary + '\r\nContent-Type: application/pdf\r\n\r\n'),
+    pdf,
+    Buffer.from('\r\n--' + boundary + '--\r\n'),
+  ]);
+  const path = updateId ? '/files/' + encodeURIComponent(updateId) : '/files';
+  return drive<DriveItem>(path + '?uploadType=multipart&supportsAllDrives=true&fields=id,name', 'upload_pdf', {
+    method: updateId ? 'PATCH' : 'POST',
+    headers: { 'Content-Type': 'multipart/related; boundary=' + boundary },
+    body: new Uint8Array(payload),
+  }, true);
+}
+
+export function saveCartera(data: DriveCartera) {
+  return enqueueDriveWrite(data.folderPath[0], () => uploadCartera(data));
+}
+
+export async function reserveDocumentId() {
+  const result = await drive<{ ids: string[] }>('/files/generateIds?count=1&space=drive&type=files', 'reserve_document_id');
+  if (!result.ids?.[0]) throw new Error('document_id_missing');
+  return result.ids[0];
+}
+
+export function saveEstablishmentPdf(path: string[], fileId: string, name: string, pdf: Buffer) {
+  return enqueueDriveWrite(path[0], async () => {
+    const folder = await destination(path);
+    const checksum = createHash('sha256').update(pdf).digest('hex');
+    const current = await drive<DriveItem & { parents?: string[]; trashed?: boolean }>(
+      filePath(fileId, { fields: 'id,name,parents,trashed,appProperties' }), 'read_document',
+    ).catch((error: unknown) => {
+      if (error instanceof DriveError && error.status === 404) return undefined;
+      throw error;
+    });
+    if (current && (current.trashed || !current.parents?.includes(folder.id))) {
+      throw new Error('document_destination_changed');
+    }
+    if (current && generalAccess(await permissions(fileId))) {
+      throw new Error('document_access_not_private');
+    }
+    const metadata = { name, mimeType: 'application/pdf', appProperties: { establishment_pdf_hash: checksum } };
+    const file = !current
+      ? await uploadPdf(pdf, { ...metadata, id: fileId, parents: [folder.id] })
+      : current.appProperties?.establishment_pdf_hash === checksum && current.name === name
+        ? current
+        : await uploadPdf(pdf, metadata, fileId);
+    return { name: file.name, url: 'https://drive.google.com/file/d/' + file.id + '/view' };
+  });
 }

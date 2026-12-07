@@ -123,7 +123,7 @@ export const FaqSection: React.FC = () => {
           </p>
         </div>
         <a
-          href="https://wa.me/593999999999?text=Hola,%20tengo%20un%20caso%20especial%20con%20ACESS%20y%20necesito%20asesor%C3%ADa%20t%C3%A9cnica."
+          href="https://wa.me/593992908881?text=Hola,%20tengo%20un%20caso%20especial%20con%20ACESS%20y%20necesito%20asesor%C3%ADa%20t%C3%A9cnica."
           target="_blank"
           rel="noopener noreferrer"
           className="shrink-0 px-6 py-3 rounded-xl font-mono text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 flex items-center gap-2 hover:opacity-90 shadow-md"
