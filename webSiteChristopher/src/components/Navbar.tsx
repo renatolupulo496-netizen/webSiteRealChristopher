@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldCheck, Menu, X, FileText, CheckCircle2, PhoneCall, Search } from 'lucide-react';
+import { ShieldCheck, Menu, X, FileText, PhoneCall, Search } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -40,10 +40,6 @@ export const Navbar: React.FC = () => {
           </a>
           <a href="/establecimientos.html" className="hover:text-emerald-300 transition-colors">
             Mi establecimiento
-          </a>
-          <a href="#diagnostico" className="hover:text-cyan-300 transition-colors flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400" />
-            Auditoría 360
           </a>
           <a href="#rastreador" className="hover:text-teal-300 transition-colors flex items-center gap-1.5">
             <Search className="w-3.5 h-3.5 text-teal-400" />
@@ -97,18 +93,11 @@ export const Navbar: React.FC = () => {
             Mi establecimiento
           </a>
           <a
-            href="#diagnostico"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block py-2 text-cyan-300 border-b border-white/5"
-          >
-            3. Auditoría 360° (Checklist)
-          </a>
-          <a
             href="#rastreador"
             onClick={() => setMobileMenuOpen(false)}
             className="block py-2 text-slate-300 hover:text-teal-400 border-b border-white/5"
           >
-            4. Rastrear Expediente
+            3. Rastrear Expediente
           </a>
           <a
             href={whatsappUrl}

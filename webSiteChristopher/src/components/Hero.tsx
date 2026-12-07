@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle, Shield, Award, Clock, FileCheck } from 'lucide-react';
+import { ArrowRight, Shield, Award, Clock, FileCheck } from 'lucide-react';
 import { ThreeCanvas } from './ThreeCanvas';
 
 export const Hero: React.FC = () => {
@@ -54,13 +54,6 @@ export const Hero: React.FC = () => {
           >
             <span>Ingresar Expediente</span>
             <ArrowRight className="w-4 h-4" />
-          </a>
-          <a
-            href="#diagnostico"
-            className="w-full sm:w-auto px-8 py-4 rounded-xl font-mono font-semibold text-xs sm:text-sm uppercase tracking-wider glass-card text-white hover:border-cyan-400/60 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
-          >
-            <CheckCircle className="w-4 h-4 text-emerald-400" />
-            <span>Auditoría 360° Gratuita</span>
           </a>
         </div>
 

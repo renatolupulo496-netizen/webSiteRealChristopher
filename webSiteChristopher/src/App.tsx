@@ -8,7 +8,6 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ServicesSection } from './components/ServicesSection';
 import { CarteraForm } from './components/CarteraForm';
-import { AuditCalculator } from './components/AuditCalculator';
 import { TrackingSection } from './components/TrackingSection';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
@@ -36,7 +35,6 @@ export default function App() {
           <Hero />
           <ServicesSection />
           <CarteraForm />
-          <AuditCalculator />
           <TrackingSection initialCode="" />
           <FaqSection />
         </main>

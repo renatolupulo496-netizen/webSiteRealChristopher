@@ -1,4 +1,4 @@
-import { CredencialVault, DocumentItem, AuditQuestion, TrackingRecord } from '../types';
+import { CredencialVault, DocumentItem, TrackingRecord } from '../types';
 
 export const CREDENCIALES_DEFAULT: CredencialVault[] = [
   {
@@ -200,81 +200,6 @@ export const DOCUMENTOS_REGISTRO: DocumentItem[] = [
     descripcion: 'Contrato y manifiestos de entrega-recepción con gestor autorizado por el MAATE.',
     obligatorio: true,
     minTipologia: ['hospital'],
-  },
-];
-
-export const PREGUNTAS_AUDITORIA: AuditQuestion[] = [
-  {
-    id: 'q1',
-    seccion: 'infraestructura',
-    titulo: '¿Dispone de baño exclusivo para pacientes con dispensadores normados?',
-    descripcion: 'Debe contar con jabón líquido antiséptico, toallas desechables de papel y tacho con pedal y funda negra.',
-    ponderacion: 10,
-    normativa: 'ACESS Acuerdo Ministerial 00038 - Art. 14',
-  },
-  {
-    id: 'q2',
-    seccion: 'infraestructura',
-    titulo: '¿Las paredes y pisos de áreas clínicas son lavables y sin grietas?',
-    descripcion: 'Revestimiento impermeable, ángulos sanitarios curvos en áreas quirúrgicas o tomas de muestra.',
-    ponderacion: 10,
-    normativa: 'Norma Técnica de Infraestructura Sanitaria',
-  },
-  {
-    id: 'q3',
-    seccion: 'desechos',
-    titulo: '¿Posee guardianes rígidos para cortopunzantes y tachos rojo/negro rotulados?',
-    descripcion: 'Recipiente rígido de polipropileno no perforable al 75% de llenado máximo y bolsa roja etiquetada.',
-    ponderacion: 15,
-    normativa: 'Reglamento Interministerial de Desechos Sanitarios MAATE/MSP',
-  },
-  {
-    id: 'q4',
-    seccion: 'desechos',
-    titulo: '¿Tiene bitácora diaria de pesaje de desechos y contrato de recolección?',
-    descripcion: 'Registro físico o digital con firmas del pesador y manifiesto mensual de la empresa gestora.',
-    ponderacion: 15,
-    normativa: 'Registro de Generador SUIA / ACESS',
-  },
-  {
-    id: 'q5',
-    seccion: 'talento',
-    titulo: '¿Todo el personal de salud cuenta con título registrado en SENESCYT?',
-    descripcion: 'Médicos, enfermeras y odontólogos con habilitación profesional activa en el portal del MSP.',
-    ponderacion: 10,
-    normativa: 'Ley Orgánica de Salud - Art. 198',
-  },
-  {
-    id: 'q6',
-    seccion: 'talento',
-    titulo: '¿Existe manual de funciones y carné de vacunas del personal expuesto?',
-    descripcion: 'Esquema completo de Hepatitis B, Tétanos e Influenza con registros actualizados.',
-    ponderacion: 10,
-    normativa: 'Protocolos de Salud Ocupacional MSP',
-  },
-  {
-    id: 'q7',
-    seccion: 'equipamiento',
-    titulo: '¿El equipo de esterilización (autoclave o pupinel) tiene cintas testigo y bitácora?',
-    descripcion: 'Control químico y biológico de esterilización con fecha, hora, temperatura y firma de responsable.',
-    ponderacion: 15,
-    normativa: 'Manual de Bioseguridad y Esterilización ACESS',
-  },
-  {
-    id: 'q8',
-    seccion: 'equipamiento',
-    titulo: '¿Los equipos biomédicos disponen de certificados de calibración vigentes?',
-    descripcion: 'Hojas de vida de equipos, mantenimientos preventivos y calibración por laboratorio acreditado.',
-    ponderacion: 10,
-    normativa: 'Resolución ACESS-2023-0012',
-  },
-  {
-    id: 'q9',
-    seccion: 'bomberos',
-    titulo: '¿Cuenta con extintores PQS/CO2 vigentes y señalética fotoluminiscente?',
-    descripcion: 'Extintores cargados a menos de 1.50m del piso, luces de emergencia y detector de humo funcional.',
-    ponderacion: 15,
-    normativa: 'Reglamento de Prevención de Incendios Bomberos',
   },
 ];
 

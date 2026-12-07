@@ -59,15 +59,6 @@ export interface ExpedienteData {
   observaciones?: string;
 }
 
-export interface AuditQuestion {
-  id: string;
-  seccion: 'infraestructura' | 'desechos' | 'talento' | 'equipamiento' | 'bomberos';
-  titulo: string;
-  descripcion: string;
-  ponderacion: number;
-  normativa: string;
-}
-
 export interface TrackingRecord {
   id: string;
   codigoExpediente: string;
