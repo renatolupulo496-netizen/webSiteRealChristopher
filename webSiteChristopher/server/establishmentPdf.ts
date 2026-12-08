@@ -1,6 +1,6 @@
 import { pdfText, serializePdf } from './carteraPdf.ts';
 import {
-  documentDefinitions,
+  documentDefinitions, establishmentFields,
   type DocumentData, type DocumentDefinition, type DocumentKind, type Field, type Values,
 } from '../src/data/establishmentDocuments.ts';
 
@@ -95,6 +95,17 @@ function wrapParagraph(paragraph: string, limit: number) {
 
 function filledFields(fields: Field[], values: Values) {
   return fields.flatMap(({ id, label }) => values[id] ? [{ text: label + ': ' + values[id] }] : []);
+}
+
+const registrationTitle = 'Registro del establecimiento';
+
+export function renderEstablishmentRegistration(profile: Values) {
+  return renderDocumentPdf(registrationTitle, [
+    { text: registrationTitle, bold: true },
+    { text: 'Tipo de establecimiento: ' + profile.category },
+    { text: 'Unicódigo del establecimiento: ' + profile.unicodigo },
+    ...filledFields(establishmentFields, profile),
+  ]);
 }
 
 export function renderEstablishmentDocument(kind: DocumentKind, profile: Values, data: DocumentData) {

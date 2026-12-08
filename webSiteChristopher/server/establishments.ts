@@ -7,7 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { promisify } from 'node:util';
 import { driveConfigured, reserveDocumentId, saveEstablishmentPdf } from './carteraDrive.ts';
 import { supportsCarteraText } from './carteraPdf.ts';
-import { appointmentParagraphs, renderDocumentPdf, renderEstablishmentDocument } from './establishmentPdf.ts';
+import { appointmentParagraphs, renderDocumentPdf, renderEstablishmentDocument, renderEstablishmentRegistration } from './establishmentPdf.ts';
 import {
   documentDefinitions, documentIssues, documentKinds, establishmentCategories, establishmentFields, maxDocumentRows,
   type DocumentData, type DocumentKind, type Field, type StoredDocument, type Values,
@@ -29,6 +29,13 @@ interface Account {
   appointment_id: string | null;
   appointment_synced: number;
   appointment_error: number;
+}
+
+interface RegistrationRow {
+  code: string;
+  file_id: string | null;
+  synced: number;
+  sync_error: number;
 }
 
 interface DocumentRow {
@@ -72,7 +79,13 @@ function db() {
         'id TEXT PRIMARY KEY, code TEXT NOT NULL REFERENCES establishments(code), kind TEXT NOT NULL,' +
         'revision INTEGER NOT NULL, data TEXT NOT NULL, complete INTEGER NOT NULL, file_id TEXT, synced_revision INTEGER,' +
         'sync_error INTEGER NOT NULL DEFAULT 0, next_sync INTEGER NOT NULL DEFAULT 0);' +
-      'CREATE INDEX IF NOT EXISTS establishment_documents_code ON establishment_documents(code);',
+      'CREATE INDEX IF NOT EXISTS establishment_documents_code ON establishment_documents(code);' +
+      'CREATE TABLE IF NOT EXISTS establishment_registrations (' +
+        'code TEXT PRIMARY KEY REFERENCES establishments(code) ON DELETE CASCADE, file_id TEXT,' +
+        'synced INTEGER NOT NULL DEFAULT 0, sync_error INTEGER NOT NULL DEFAULT 0, next_sync INTEGER NOT NULL DEFAULT 0);' +
+      'CREATE TRIGGER IF NOT EXISTS queue_establishment_registration AFTER INSERT ON establishments BEGIN ' +
+        'INSERT INTO establishment_registrations (code) VALUES (NEW.code); END;' +
+      'INSERT OR IGNORE INTO establishment_registrations (code) SELECT code FROM establishments;',
     );
     database = connection;
     return connection;
@@ -170,10 +183,18 @@ function publicDocument(row: DocumentRow & { sync_error?: number }): StoredDocum
 }
 
 function overview(account: Account) {
-  const documents = db().prepare('SELECT * FROM establishment_documents WHERE code=? ORDER BY rowid DESC').all(account.code);
+  const connection = db();
+  const profile = profileOf(account);
+  const documents = connection.prepare('SELECT * FROM establishment_documents WHERE code=? ORDER BY rowid DESC').all(account.code);
+  const registration = connection.prepare('SELECT * FROM establishment_registrations WHERE code=?').get(account.code) as RegistrationRow | undefined;
   return {
-    profile: profileOf(account),
+    profile,
     documents: (documents as unknown as DocumentRow[]).map(publicDocument),
+    registration: {
+      name: registrationFileName(profile),
+      syncError: Boolean(registration?.sync_error),
+      url: registration?.synced ? 'https://drive.google.com/file/d/' + registration.file_id + '/view' : null,
+    },
     appointment: {
       syncError: Boolean(account.appointment_error),
       url: account.appointment_synced ? 'https://drive.google.com/file/d/' + account.appointment_id + '/view' : null,
@@ -273,6 +294,26 @@ function folderFor(profile: Values) {
   return [...(category.parent ? ['Consultorio General'] : []), category.label, profile.unicodigo];
 }
 
+function registrationFileName(profile: Values) {
+  return [profile.name, profile.technicalName]
+    .map((value) => value.replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim())
+    .join(' - ') + '.pdf';
+}
+
+async function syncRegistration(connection: DatabaseSync, entry: RegistrationRow & { profile: string }) {
+  try {
+    const profile = JSON.parse(entry.profile) as Values;
+    const id = entry.file_id || await reserveDocumentId();
+    connection.prepare('UPDATE establishment_registrations SET file_id=? WHERE code=?').run(id, entry.code);
+    await saveEstablishmentPdf(folderFor(profile), id, registrationFileName(profile), renderEstablishmentRegistration(profile));
+    connection.prepare('UPDATE establishment_registrations SET synced=1,sync_error=0 WHERE code=?').run(entry.code);
+  } catch (error) {
+    console.error('Sincronización de ficha de alta:', (error as Error).message);
+    connection.prepare('UPDATE establishment_registrations SET sync_error=1,next_sync=? WHERE code=?')
+      .run(Date.now() + syncRetryMs, entry.code);
+  }
+}
+
 let syncing = false;
 async function syncOnce() {
   if (syncing || !driveConfigured || !database) return;
@@ -280,8 +321,19 @@ async function syncOnce() {
   try {
     const connection = db();
     const now = Date.now();
-    const account = connection.prepare('SELECT * FROM establishments WHERE appointment_synced=0 AND next_sync<=? ORDER BY next_sync LIMIT 1')
-      .get(now) as Account | undefined;
+    const registration = connection.prepare(
+      'SELECT r.*, e.profile FROM establishment_registrations r JOIN establishments e ON e.code=r.code ' +
+      'WHERE r.synced=0 AND r.next_sync<=? ORDER BY r.next_sync LIMIT 1',
+    ).get(now) as (RegistrationRow & { profile: string }) | undefined;
+    if (registration) {
+      await syncRegistration(connection, registration);
+      scheduleSync();
+      return;
+    }
+    const account = connection.prepare(
+      'SELECT e.* FROM establishments e JOIN establishment_registrations r ON e.code=r.code ' +
+      'WHERE r.synced=1 AND e.appointment_synced=0 AND e.next_sync<=? ORDER BY e.next_sync LIMIT 1',
+    ).get(now) as Account | undefined;
     if (account) {
       try {
         const profile = profileOf(account);

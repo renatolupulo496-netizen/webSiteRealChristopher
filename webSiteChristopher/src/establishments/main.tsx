@@ -36,6 +36,7 @@ type RemoteDocument = StoredDocument & { syncError: boolean };
 interface SessionOverview {
   profile: Values;
   documents: RemoteDocument[];
+  registration: { name: string; url: string | null; syncError: boolean };
   appointment: { url: string | null; syncError: boolean };
 }
 
@@ -120,7 +121,7 @@ function Access({ register }: { register: boolean }) {
       <section className={panel + (register ? '' : ' mx-auto max-w-lg')}>
         <h1 className="mb-3 font-display text-3xl font-bold">{register ? 'Registrar establecimiento' : 'Acceso del establecimiento'}</h1>
         <p className="mb-6 text-slate-300">
-          {register ? 'Completa todos los campos para crear el establecimiento y generar el nombramiento de responsable técnico.' : 'Ingresa el unicódigo y la contraseña que registraste para abrir tus documentos.'}
+          {register ? 'Completa todos los campos para generar la ficha del establecimiento y el nombramiento de responsable técnico.' : 'Ingresa el unicódigo y la contraseña que registraste para abrir tus documentos.'}
         </p>
         <form onSubmit={submit} className="space-y-5">
           <div className={'grid gap-4' + (register ? ' sm:grid-cols-2' : '')}>
@@ -417,13 +418,23 @@ function Section() {
           </div>
           {notice && <p role="status" className="text-amber-200">{notice}</p>}
           <section className={panel}>
+            <h2 className="mb-3 font-display text-2xl font-bold">Ficha del establecimiento</h2>
+            {session.registration?.url ?
+              <a href={session.registration.url} className={textLink} target="_blank" rel="noopener noreferrer">
+                {session.registration.name}
+              </a> :
+              <p role="status" className="text-sm text-slate-300">{session.registration?.syncError ?
+                'Drive todavía no confirmó la ficha. El servidor volverá a intentarlo.' :
+                'Preparando el PDF con los datos del alta…'}</p>}
+          </section>
+          <section className={panel}>
             <h2 className="mb-3 font-display text-2xl font-bold">Nombramiento de responsable técnico</h2>
             <p className="mb-3 text-slate-300">{session.profile.legalName} · Representante legal</p>
             <p className="mb-3 text-slate-300">{session.profile.technicalName} · Responsable técnico</p>
             {session.appointment.url ? <a href={session.appointment.url} className={textLink} target="_blank" rel="noopener noreferrer">Ver nombramiento en Drive</a> :
               <p role="status" className="text-sm text-slate-300">{session.appointment.syncError ?
                 'El alta está guardada. Drive todavía no confirmó el nombramiento y el servidor volverá a intentarlo.' :
-                'Preparando el primer PDF del establecimiento…'}</p>}
+                'Preparando el nombramiento…'}</p>}
           </section>
           <nav aria-label="Documentos del establecimiento" className="flex flex-wrap gap-x-5 gap-y-2">
             {documentKinds.map((kind) => <a key={kind} className={textLink} href={'#' + kind}>{documentDefinitions[kind].title}</a>)}
