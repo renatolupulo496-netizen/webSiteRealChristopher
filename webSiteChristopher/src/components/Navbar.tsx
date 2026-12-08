@@ -12,9 +12,9 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#020408]/90 backdrop-blur-xl border-b border-white/10 transition-all">
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 py-3.5 flex justify-between items-center">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 py-3.5 flex justify-between items-center gap-4">
         {/* Logo */}
-        <a href="#inicio" className="flex items-center space-x-3 group">
+        <a href="#inicio" className="flex shrink-0 items-center space-x-3 group">
           <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 group-hover:border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.25)] transition-all">
             <ShieldCheck className="w-6 h-6 text-emerald-400 group-hover:scale-110 transition-transform" />
             <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400" />
@@ -30,13 +30,16 @@ export const Navbar: React.FC = () => {
         </a>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center space-x-5 text-xs font-mono uppercase tracking-widest text-slate-300">
+        <nav aria-label="Menú principal" className="hidden lg:flex flex-wrap justify-center items-center gap-x-5 gap-y-2 text-xs font-mono uppercase tracking-widest text-slate-300">
           <a href="#servicios" className="hover:text-cyan-400 transition-colors flex items-center gap-1.5">
             Servicios
           </a>
           <a href="#expediente-section" className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
             <FileText className="w-3.5 h-3.5 text-emerald-400" />
             Expediente
+          </a>
+          <a href="/registro-establecimiento.html" className="hover:text-emerald-300 transition-colors">
+            Registrar establecimiento
           </a>
           <a href="/establecimientos.html" className="hover:text-emerald-300 transition-colors">
             Mi establecimiento
@@ -48,7 +51,7 @@ export const Navbar: React.FC = () => {
         </nav>
 
         {/* CTA and Mobile Hamburger */}
-        <div className="flex items-center space-x-3">
+        <div className="flex shrink-0 items-center space-x-3">
           <a
             href={whatsappUrl}
             target="_blank"
@@ -60,9 +63,12 @@ export const Navbar: React.FC = () => {
           </a>
 
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            type="button"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="menu-movil"
+            onClick={() => setMobileMenuOpen((open) => !open)}
             className="lg:hidden p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white"
-            aria-label="Abrir menú"
+            aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -70,47 +76,51 @@ export const Navbar: React.FC = () => {
       </div>
 
       {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden px-6 py-6 bg-[#030712] border-b border-white/10 space-y-4 font-mono text-xs uppercase tracking-wider">
-          <a
-            href="#servicios"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block py-2 text-slate-300 hover:text-cyan-400 border-b border-white/5"
-          >
-            1. Servicios Especializados
-          </a>
-          <a
-            href="#expediente-section"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block py-2 text-emerald-400 font-bold border-b border-white/5"
-          >
-            2. Ingresar Expediente & Bóveda
-          </a>
-          <a
-            href="/establecimientos.html"
-            className="block py-2 text-slate-300 hover:text-emerald-300 border-b border-white/5"
-          >
-            Mi establecimiento
-          </a>
-          <a
-            href="#rastreador"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block py-2 text-slate-300 hover:text-teal-400 border-b border-white/5"
-          >
-            3. Rastrear Expediente
-          </a>
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setMobileMenuOpen(false)}
-            className="w-full mt-4 flex items-center justify-center gap-2 py-3 rounded-xl font-bold bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-lg text-center"
-          >
-            <PhoneCall className="w-4 h-4" />
-            Contáctanos
-          </a>
-        </div>
-      )}
+      <nav id="menu-movil" aria-label="Menú principal" hidden={!mobileMenuOpen} className="lg:hidden px-6 py-6 bg-[#030712] border-b border-white/10 space-y-4 font-mono text-xs uppercase tracking-wider">
+        <a
+          href="#servicios"
+          onClick={() => setMobileMenuOpen(false)}
+          className="block py-2 text-slate-300 hover:text-cyan-400 border-b border-white/5"
+        >
+          1. Servicios Especializados
+        </a>
+        <a
+          href="#expediente-section"
+          onClick={() => setMobileMenuOpen(false)}
+          className="block py-2 text-emerald-400 font-bold border-b border-white/5"
+        >
+          2. Ingresar Expediente & Bóveda
+        </a>
+        <a
+          href="/registro-establecimiento.html"
+          className="block py-2 text-slate-300 hover:text-emerald-300 border-b border-white/5"
+        >
+          Registrar establecimiento
+        </a>
+        <a
+          href="/establecimientos.html"
+          className="block py-2 text-slate-300 hover:text-emerald-300 border-b border-white/5"
+        >
+          Mi establecimiento
+        </a>
+        <a
+          href="#rastreador"
+          onClick={() => setMobileMenuOpen(false)}
+          className="block py-2 text-slate-300 hover:text-teal-400 border-b border-white/5"
+        >
+          3. Rastrear Expediente
+        </a>
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => setMobileMenuOpen(false)}
+          className="w-full mt-4 flex items-center justify-center gap-2 py-3 rounded-xl font-bold bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-lg text-center"
+        >
+          <PhoneCall className="w-4 h-4" />
+          Contáctanos
+        </a>
+      </nav>
     </header>
   );
 };

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, HelpCircle, PhoneCall } from 'lucide-react';
+import { ChevronDown, PhoneCall } from 'lucide-react';
 
 interface FaqItem {
   pregunta: string;
@@ -47,11 +47,8 @@ const FAQS: FaqItem[] = [
 ];
 
 export const FaqSection: React.FC = () => {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
-  const toggle = (index: number) => {
-    setOpenIndex(openIndex === index ? null : index);
-  };
+  const [showQuestions, setShowQuestions] = useState(false);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
     <section id="faq" className="w-full max-w-4xl mx-auto px-4 sm:px-8 py-20 flex flex-col items-center">
@@ -68,7 +65,18 @@ export const FaqSection: React.FC = () => {
         </p>
       </div>
 
-      <div className="w-full space-y-3.5">
+      <button
+        type="button"
+        aria-expanded={showQuestions}
+        aria-controls="preguntas-frecuentes-contenido"
+        onClick={() => setShowQuestions((shown) => !shown)}
+        className="inline-flex items-center gap-2 rounded-lg border border-cyan-400/50 px-4 py-2.5 text-sm font-semibold text-cyan-200 hover:border-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400"
+      >
+        {showQuestions ? 'Ocultar preguntas frecuentes' : 'Mostrar preguntas frecuentes'}
+        <ChevronDown aria-hidden="true" className={showQuestions ? 'h-4 w-4 rotate-180' : 'h-4 w-4'} />
+      </button>
+
+      <div id="preguntas-frecuentes-contenido" hidden={!showQuestions} className="mt-6 w-full space-y-3.5">
         {FAQS.map((faq, idx) => {
           const isOpen = openIndex === idx;
           return (
@@ -81,8 +89,11 @@ export const FaqSection: React.FC = () => {
               }`}
             >
               <button
-                onClick={() => toggle(idx)}
-                className="w-full p-5 sm:p-6 text-left flex justify-between items-center gap-4 focus:outline-none"
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={'respuesta-frecuente-' + idx}
+                onClick={() => setOpenIndex((current) => current === idx ? null : idx)}
+                className="w-full rounded-2xl p-5 sm:p-6 text-left flex justify-between items-center gap-4 focus-visible:outline-2 focus-visible:outline-cyan-400"
               >
                 <div className="flex items-center gap-3">
                   <span className="w-2 h-2 rounded-full bg-cyan-400 shrink-0" />
@@ -95,18 +106,20 @@ export const FaqSection: React.FC = () => {
                     isOpen ? 'rotate-180 bg-cyan-500/20 text-cyan-400' : 'text-slate-400'
                   }`}
                 >
-                  <ChevronDown className="w-4 h-4" />
+                  <ChevronDown aria-hidden="true" className="w-4 h-4" />
                 </div>
               </button>
 
-              {isOpen && (
-                <div className="px-5 sm:px-6 pb-6 pt-1 text-xs text-slate-300 font-light leading-relaxed border-t border-white/5 animate-fadeIn">
-                  <p>{faq.respuesta}</p>
-                  <span className="inline-block mt-3 text-[10px] font-mono uppercase tracking-wider text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded">
-                    Categoría: {faq.categoria}
-                  </span>
-                </div>
-              )}
+              <div
+                id={'respuesta-frecuente-' + idx}
+                hidden={!isOpen}
+                className="px-5 sm:px-6 pb-6 pt-1 text-xs text-slate-300 font-light leading-relaxed border-t border-white/5"
+              >
+                <p>{faq.respuesta}</p>
+                <span className="inline-block mt-3 text-[10px] font-mono uppercase tracking-wider text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded">
+                  Categoría: {faq.categoria}
+                </span>
+              </div>
             </div>
           );
         })}
