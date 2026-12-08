@@ -7,6 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { promisify } from 'node:util';
 import { driveConfigured, reserveDocumentId, saveEstablishmentPdf } from './carteraDrive.ts';
 import { supportsCarteraText } from './carteraPdf.ts';
+import { parishesFor } from '../src/data/ecuadorGeography.ts';
 import { appointmentParagraphs, renderDocumentPdf, renderEstablishmentDocument, renderEstablishmentRegistration } from './establishmentPdf.ts';
 import {
   documentDefinitions, documentIssues, documentKinds, establishmentCategories, establishmentFields, maxDocumentRows,
@@ -87,6 +88,10 @@ function db() {
         'INSERT INTO establishment_registrations (code) VALUES (NEW.code); END;' +
       'INSERT OR IGNORE INTO establishment_registrations (code) SELECT code FROM establishments;',
     );
+    const registrationColumns = connection.prepare('PRAGMA table_info(establishment_registrations)').all();
+    if (!registrationColumns.some((column) => column.name === 'layout_version')) {
+      connection.exec('ALTER TABLE establishment_registrations ADD COLUMN layout_version INTEGER NOT NULL DEFAULT 0;');
+    }
     database = connection;
     return connection;
   } catch (error) {
@@ -245,7 +250,15 @@ async function signIn(input: Record<string, unknown>, response: ServerResponse, 
     }
     const salt = randomBytes(16).toString('hex');
     const hash = await derive(password, salt, 64) as Buffer;
-    const profile = JSON.stringify({ ...fields, unicodigo: code, categoryId: category.id, category: category.label });
+    if (!parishesFor(fields.province, fields.city).includes(fields.parish)) {
+      throw new InputError(400, 'Selecciona una provincia, un cantón y una parroquia que correspondan entre sí.');
+    }
+    const fullName = (role: 'legal' | 'technical') => ['FirstName', 'SecondName', 'FirstSurname', 'SecondSurname']
+      .map((part) => fields[role + part]).filter(Boolean).join(' ');
+    const profile = JSON.stringify({
+      ...fields, unicodigo: code, categoryId: category.id, category: category.label,
+      legalName: fullName('legal'), technicalName: fullName('technical'),
+    });
     const result = connection.prepare('INSERT OR IGNORE INTO establishments (code,profile,salt,password) VALUES (?,?,?,?)')
       .run(code, profile, salt, hash.toString('hex'));
     if (!result.changes) throw new InputError(409, 'Ese unicódigo ya está registrado. Entra a tu sección.');
@@ -289,15 +302,22 @@ function documentFileName(kind: DocumentKind, id: string, data: DocumentData) {
   return documentDefinitions[kind].title + month + ' - ' + id.slice(0, 8) + '.pdf';
 }
 
-function folderFor(profile: Values) {
+function establishmentName(profile: Values) {
+  return profile.name.replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim();
+}
+
+function folderFor(profile: Values, section?: string) {
   const category = establishmentCategories.find((entry) => entry.id === profile.categoryId)!;
-  return [...(category.parent ? ['Consultorio General'] : []), category.label, profile.unicodigo];
+  return {
+    categoryPath: [...(category.parent ? ['Consultorio General'] : []), category.label],
+    code: profile.unicodigo,
+    name: establishmentName(profile),
+    section,
+  };
 }
 
 function registrationFileName(profile: Values) {
-  return [profile.name, profile.technicalName]
-    .map((value) => value.replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim())
-    .join(' - ') + '.pdf';
+  return establishmentName(profile) + '.pdf';
 }
 
 async function syncRegistration(connection: DatabaseSync, entry: RegistrationRow & { profile: string }) {
@@ -306,7 +326,7 @@ async function syncRegistration(connection: DatabaseSync, entry: RegistrationRow
     const id = entry.file_id || await reserveDocumentId();
     connection.prepare('UPDATE establishment_registrations SET file_id=? WHERE code=?').run(id, entry.code);
     await saveEstablishmentPdf(folderFor(profile), id, registrationFileName(profile), renderEstablishmentRegistration(profile));
-    connection.prepare('UPDATE establishment_registrations SET synced=1,sync_error=0 WHERE code=?').run(entry.code);
+    connection.prepare('UPDATE establishment_registrations SET synced=1,sync_error=0,layout_version=1 WHERE code=?').run(entry.code);
   } catch (error) {
     console.error('Sincronización de ficha de alta:', (error as Error).message);
     connection.prepare('UPDATE establishment_registrations SET sync_error=1,next_sync=? WHERE code=?')
@@ -323,7 +343,7 @@ async function syncOnce() {
     const now = Date.now();
     const registration = connection.prepare(
       'SELECT r.*, e.profile FROM establishment_registrations r JOIN establishments e ON e.code=r.code ' +
-      'WHERE r.synced=0 AND r.next_sync<=? ORDER BY r.next_sync LIMIT 1',
+      'WHERE (r.synced=0 OR r.layout_version=0) AND r.next_sync<=? ORDER BY r.next_sync LIMIT 1',
     ).get(now) as (RegistrationRow & { profile: string }) | undefined;
     if (registration) {
       await syncRegistration(connection, registration);
@@ -332,7 +352,7 @@ async function syncOnce() {
     }
     const account = connection.prepare(
       'SELECT e.* FROM establishments e JOIN establishment_registrations r ON e.code=r.code ' +
-      'WHERE r.synced=1 AND e.appointment_synced=0 AND e.next_sync<=? ORDER BY e.next_sync LIMIT 1',
+      'WHERE r.synced=1 AND r.layout_version=1 AND e.appointment_synced=0 AND e.next_sync<=? ORDER BY e.next_sync LIMIT 1',
     ).get(now) as Account | undefined;
     if (account) {
       try {
@@ -359,7 +379,7 @@ async function syncOnce() {
       const profile = JSON.parse(task.profile) as Values;
       const id = task.file_id || await reserveDocumentId();
       connection.prepare('UPDATE establishment_documents SET file_id=? WHERE id=?').run(id, task.id);
-      const path = [...folderFor(profile), documentDefinitions[task.kind].title];
+      const path = folderFor(profile, documentDefinitions[task.kind].title);
       await saveEstablishmentPdf(path, id, documentFileName(task.kind, task.id, data), renderEstablishmentDocument(task.kind, profile, data));
       connection.prepare('UPDATE establishment_documents SET synced_revision=?,sync_error=0 WHERE id=?').run(task.revision, task.id);
     } catch (error) {

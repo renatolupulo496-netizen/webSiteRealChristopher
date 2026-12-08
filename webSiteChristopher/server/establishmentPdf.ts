@@ -104,7 +104,15 @@ export function renderEstablishmentRegistration(profile: Values) {
     { text: registrationTitle, bold: true },
     { text: 'Tipo de establecimiento: ' + profile.category },
     { text: 'Unicódigo del establecimiento: ' + profile.unicodigo },
-    ...filledFields(establishmentFields, profile),
+    ...establishmentFields.flatMap((field) => {
+      if (field.id === 'legalFirstName' && !profile.legalFirstName) {
+        return filledFields([{ id: 'legalName', label: 'Nombres y apellidos del representante legal' }], profile);
+      }
+      if (field.id === 'technicalFirstName' && !profile.technicalFirstName) {
+        return filledFields([{ id: 'technicalName', label: 'Nombres y apellidos del responsable técnico' }], profile);
+      }
+      return filledFields([field], profile);
+    }),
   ]);
 }
 

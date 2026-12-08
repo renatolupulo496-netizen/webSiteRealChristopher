@@ -232,9 +232,56 @@ export async function reserveDocumentId() {
   return result.ids[0];
 }
 
-export function saveEstablishmentPdf(path: string[], fileId: string, name: string, pdf: Buffer) {
-  return enqueueDriveWrite(path[0], async () => {
-    const folder = await destination(path);
+interface EstablishmentDestination {
+  categoryPath: string[];
+  code: string;
+  name: string;
+  section?: string;
+}
+
+async function establishmentDestination(target: EstablishmentDestination) {
+  const category = await destination(target.categoryPath);
+  const folderFilter = "mimeType = '" + folderType + "' and ";
+  const byName = (name: string, parent = category) => items(folderFilter + "name = '" + query(name) + "'", parent);
+  const codeFilter = "appProperties has { key='establishment_code' and value='" + query(target.code) + "' }";
+  const tagged = await items(folderFilter + codeFilter, category);
+  if (tagged.length > 1) throw new Error('establishment_folder_ambiguous');
+  let folder = tagged[0];
+  if (!folder) {
+    const previous = (await byName(target.code)).filter((item) => !item.appProperties?.establishment_code);
+    if (previous.length > 1) throw new Error('establishment_legacy_folder_ambiguous');
+    folder = previous[0];
+  }
+
+  if (folder && generalAccess(await permissions(folder.id))) throw new Error('establishment_folder_not_private');
+  let name = target.name;
+  if ((await byName(name)).some((item) => item.id !== folder?.id)) {
+    name = target.name + ' - ' + target.code;
+    if ((await byName(name)).some((item) => item.id !== folder?.id)) throw new Error('establishment_name_in_use');
+  }
+  const properties = { name, appProperties: { establishment_code: target.code } };
+  if (!folder) {
+    folder = await drive<DriveItem>('/files?supportsAllDrives=true&fields=id,name', 'create_establishment_folder',
+      jsonRequest('POST', { ...properties, mimeType: folderType, parents: [category.id] }));
+    if (generalAccess(await permissions(folder.id))) throw new Error('establishment_folder_not_private');
+  } else if (folder.name !== name || !folder.appProperties?.establishment_code) {
+    folder = await drive<DriveItem>(filePath(folder.id, { fields: 'id,name' }), 'rename_establishment_folder',
+      jsonRequest('PATCH', properties));
+  }
+
+  if (!target.section) return folder;
+  folder.driveId = category.driveId;
+  const sections = await byName(target.section, folder);
+  if (sections.length > 1) throw new Error('document_folder_ambiguous');
+  const section = sections[0] ?? await drive<DriveItem>('/files?supportsAllDrives=true&fields=id,name', 'create_document_folder',
+    jsonRequest('POST', { name: target.section, mimeType: folderType, parents: [folder.id] }));
+  if (generalAccess(await permissions(section.id))) throw new Error('document_folder_not_private');
+  return section;
+}
+
+export function saveEstablishmentPdf(target: EstablishmentDestination, fileId: string, name: string, pdf: Buffer) {
+  return enqueueDriveWrite(target.categoryPath[0], async () => {
+    const folder = await establishmentDestination(target);
     const checksum = createHash('sha256').update(pdf).digest('hex');
     const current = await drive<DriveItem & { parents?: string[]; trashed?: boolean }>(
       filePath(fileId, { fields: 'id,name,parents,trashed,appProperties' }), 'read_document',

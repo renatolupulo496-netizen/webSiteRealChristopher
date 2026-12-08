@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../index.css';
+import { cantonsFor, parishesFor, provinces } from '../data/ecuadorGeography';
 import {
   accessFields, cleaningRegisterItems, contactUrl, documentDefinitions, documentIssues, documentKinds, establishmentCategories, establishmentFields, maxDocumentRows,
   type DocumentData, type DocumentDefinition, type DocumentKind, type Field, type StoredDocument, type Values,
@@ -40,17 +41,18 @@ interface SessionOverview {
   appointment: { url: string | null; syncError: boolean };
 }
 
-function FormField({ field, value, onChange, login = false, suggestions, formRequired = false }: {
+function FormField({ field, value, onChange, login = false, suggestions, formRequired = false, disabled = false }: {
   field: Field;
   value: string;
   onChange: (value: string) => void;
   login?: boolean;
   suggestions?: readonly string[];
   formRequired?: boolean;
+  disabled?: boolean;
 }) {
   const id = useId();
   const props = {
-    id, name: field.id, value, className: fieldClass, required: formRequired && !field.optional,
+    id, name: field.id, value, className: fieldClass, required: formRequired && !field.optional, disabled,
     onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => onChange(event.target.value),
   };
   return (
@@ -60,7 +62,7 @@ function FormField({ field, value, onChange, login = false, suggestions, formReq
       </label>
       {field.type === 'textarea' ? <textarea {...props} rows={3} maxLength={1800} /> : field.type === 'select' ? (
         <select {...props}>
-          <option value="">Selecciona una opción</option>
+          <option value="">{'Selecciona ' + field.label.toLowerCase()}</option>
           {field.options?.map((option) => <option key={option}>{option}</option>)}
         </select>
       ) : (
@@ -102,6 +104,20 @@ function Access({ register }: { register: boolean }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const fields = register ? [...accessFields, ...establishmentFields] : accessFields;
+  const geography: Record<string, readonly string[]> = {
+    province: provinces.map(({ name }) => name),
+    city: cantonsFor(values.province).map(({ name }) => name),
+    parish: parishesFor(values.province, values.city),
+  };
+
+  function updateField(id: string, value: string) {
+    setValues((current) => ({
+      ...current,
+      [id]: value,
+      ...(id === 'province' ? { city: '', parish: '' } : {}),
+      ...(id === 'city' ? { parish: '' } : {}),
+    }));
+  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -139,10 +155,14 @@ function Access({ register }: { register: boolean }) {
                 </select>
               </div>
             )}
-            {fields.map((field) => (
-              <FormField key={field.id} field={field} value={values[field.id] ?? ''} login={!register} formRequired
-                onChange={(value) => setValues((current) => ({ ...current, [field.id]: value }))} />
-            ))}
+            {fields.map((field) => {
+              const options = geography[field.id];
+              return (
+                <FormField key={field.id} field={options ? { ...field, type: 'select', options } : field}
+                  value={values[field.id] ?? ''} login={!register} formRequired disabled={options?.length === 0}
+                  onChange={(value) => updateField(field.id, value)} />
+              );
+            })}
           </div>
           {register && <p className="text-sm text-slate-300">Usa al menos 12 caracteres en la contraseña. Conserva el unicódigo y la contraseña para volver a entrar.</p>}
           {error && <p role="alert" className="text-rose-300">{error}</p>}
