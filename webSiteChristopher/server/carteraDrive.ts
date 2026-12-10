@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { open, readFile } from 'node:fs/promises';
 import { renderCarteraPdf } from './carteraPdf.ts';
 import type { CarteraPdfData } from './carteraPdf.ts';
 
@@ -187,7 +188,7 @@ async function uploadCartera(data: DriveCartera) {
   let file = existing[0];
   if (!file) {
     const pdf = renderCarteraPdf(data);
-    file = await uploadPdf(pdf, {
+    file = await uploadFile(pdf, 'application/pdf', {
       name: data.name,
       mimeType: 'application/pdf',
       parents: [folder.id],
@@ -206,20 +207,124 @@ function enqueueDriveWrite<T>(key: string, write: () => Promise<T>) {
   return task.finally(() => { if (byCategory.get(key) === task) byCategory.delete(key); });
 }
 
-async function uploadPdf(pdf: Buffer, properties: object, updateId?: string) {
+async function uploadFile(bytes: Buffer, mimeType: string, properties: object, updateId?: string) {
   const boundary = 'aprobacion_' + randomUUID();
   const payload = Buffer.concat([
     Buffer.from('--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
-      JSON.stringify(properties) + '\r\n--' + boundary + '\r\nContent-Type: application/pdf\r\n\r\n'),
-    pdf,
+      JSON.stringify(properties) + '\r\n--' + boundary + '\r\nContent-Type: ' + mimeType + '\r\n\r\n'),
+    bytes,
     Buffer.from('\r\n--' + boundary + '--\r\n'),
   ]);
   const path = updateId ? '/files/' + encodeURIComponent(updateId) : '/files';
-  return drive<DriveItem>(path + '?uploadType=multipart&supportsAllDrives=true&fields=id,name', 'upload_pdf', {
+  return drive<DriveItem>(path + '?uploadType=multipart&supportsAllDrives=true&fields=id,name', 'upload_file', {
     method: updateId ? 'PATCH' : 'POST',
     headers: { 'Content-Type': 'multipart/related; boundary=' + boundary },
     body: new Uint8Array(payload),
   }, true);
+}
+
+
+interface DiskUpload {
+  path: string;
+  size: number;
+  checksum: string;
+  session: string | null;
+  remember: (session: string | null) => void;
+}
+
+const driveChunkSize = 8 * 1024 * 1024;
+
+function resumableUri(value: string) {
+  const url = new URL(value);
+  if (url.protocol !== 'https:' ||
+      !['www.googleapis.com', 'content.googleapis.com'].includes(url.hostname) ||
+      !/^\/upload\/drive\/v3\/files(?:\/|$)/.test(url.pathname)) {
+    throw new Error('drive_resumable_destination_invalid');
+  }
+  return url;
+}
+
+async function resumableRequest(uri: URL, init: RequestInit) {
+  const headers = new Headers(init.headers);
+  headers.set('Authorization', 'Bearer ' + await getAccessToken());
+  const response = await fetch(uri, { ...init, headers, redirect: 'manual', signal: AbortSignal.timeout(90_000) });
+  if (response.status === 401) access = undefined;
+  return response;
+}
+
+function acknowledgedBytes(response: Response, total: number) {
+  if (!response.headers.has('range')) return 0;
+  const range = /^bytes=0-(\d+)$/.exec(response.headers.get('range') ?? '');
+  const next = range ? Number(range[1]) + 1 : NaN;
+  if (!Number.isSafeInteger(next) || next < 0 || next > total) throw new Error('drive_resumable_range_invalid');
+  return next;
+}
+
+async function uploadDiskFile(source: DiskUpload, mimeType: string, properties: object, updateId?: string) {
+  // Drive's multipart endpoint is used for the small files. Large files are read in bounded chunks.
+  if (source.size <= 5 * 1024 * 1024) return uploadFile(await readFile(source.path), mimeType, properties, updateId);
+  const path = updateId ? '/files/' + encodeURIComponent(updateId) : '/files';
+  let uri: URL;
+  let offset = 0;
+  if (source.session) {
+    uri = resumableUri(source.session);
+    const result = await resumableRequest(uri, {
+      method: 'PUT',
+      headers: { 'Content-Length': '0', 'Content-Range': 'bytes */' + source.size },
+    });
+    if (result.ok) return await result.json() as DriveItem;
+    if (result.status === 308) offset = acknowledgedBytes(result, source.size);
+    else if (result.status === 404 || result.status === 410) {
+      source.remember(null);
+      return uploadDiskFile({ ...source, session: null }, mimeType, properties, updateId);
+    } else throw new DriveError('resume_upload', result.status);
+  } else {
+    const init = await resumableRequest(new URL(uploadBase + path + '?uploadType=resumable&supportsAllDrives=true&fields=id,name'), {
+      method: updateId ? 'PATCH' : 'POST',
+      headers: {
+        'Content-Type': 'application/json; charset=UTF-8',
+        'X-Upload-Content-Type': mimeType,
+        'X-Upload-Content-Length': String(source.size),
+      },
+      body: JSON.stringify(properties),
+    });
+    if (!init.ok) throw new DriveError('start_resumable_upload', init.status);
+    const location = init.headers.get('location');
+    if (!location) throw new Error('drive_resumable_location_missing');
+    uri = resumableUri(location);
+    source.remember(uri.href);
+  }
+
+  const file = await open(source.path, 'r');
+  try {
+    while (offset < source.size) {
+      const size = Math.min(driveChunkSize, source.size - offset);
+      const chunk = new Uint8Array(size);
+      const { bytesRead } = await file.read(chunk, 0, size, offset);
+      if (bytesRead !== size) throw new Error('drive_upload_source_changed');
+      const end = offset + size - 1;
+      const result = await resumableRequest(uri, {
+        method: 'PUT',
+        headers: {
+          'Content-Length': String(size),
+          'Content-Type': mimeType,
+          'Content-Range': 'bytes ' + offset + '-' + end + '/' + source.size,
+        },
+        body: chunk,
+      });
+      if (result.ok) return await result.json() as DriveItem;
+      if (result.status !== 308) {
+        if (result.status === 404 || result.status === 410) source.remember(null);
+        throw new DriveError('upload_file_chunk', result.status);
+      }
+      const next = acknowledgedBytes(result, source.size);
+      if (next <= offset || next > end + 1) throw new Error('drive_upload_no_progress');
+      offset = next;
+    }
+    throw new Error('drive_upload_not_finalized');
+  } finally {
+    await file.close();
+  }
 }
 
 export function saveCartera(data: DriveCartera) {
@@ -280,9 +385,16 @@ async function establishmentDestination(target: EstablishmentDestination) {
 }
 
 export function saveEstablishmentPdf(target: EstablishmentDestination, fileId: string, name: string, pdf: Buffer) {
+  return saveEstablishmentFile(target, fileId, name, 'application/pdf', pdf);
+}
+
+export function saveEstablishmentFile(target: EstablishmentDestination, fileId: string, name: string, mimeType: string, bytes: Buffer | DiskUpload) {
   return enqueueDriveWrite(target.categoryPath[0], async () => {
     const folder = await establishmentDestination(target);
-    const checksum = createHash('sha256').update(pdf).digest('hex');
+    const checksum = Buffer.isBuffer(bytes) ? createHash('sha256').update(bytes).digest('hex') : bytes.checksum;
+    const upload = (metadata: object, updateId?: string) => Buffer.isBuffer(bytes)
+      ? uploadFile(bytes, mimeType, metadata, updateId)
+      : uploadDiskFile(bytes, mimeType, metadata, updateId);
     const current = await drive<DriveItem & { parents?: string[]; trashed?: boolean }>(
       filePath(fileId, { fields: 'id,name,parents,trashed,appProperties' }), 'read_document',
     ).catch((error: unknown) => {
@@ -295,12 +407,12 @@ export function saveEstablishmentPdf(target: EstablishmentDestination, fileId: s
     if (current && generalAccess(await permissions(fileId))) {
       throw new Error('document_access_not_private');
     }
-    const metadata = { name, mimeType: 'application/pdf', appProperties: { establishment_pdf_hash: checksum } };
+    const metadata = { name, mimeType, appProperties: { establishment_pdf_hash: checksum } };
     const file = !current
-      ? await uploadPdf(pdf, { ...metadata, id: fileId, parents: [folder.id] })
+      ? await upload({ ...metadata, id: fileId, parents: [folder.id] })
       : current.appProperties?.establishment_pdf_hash === checksum && current.name === name
         ? current
-        : await uploadPdf(pdf, metadata, fileId);
+        : await upload(metadata, fileId);
     return { name: file.name, url: 'https://drive.google.com/file/d/' + file.id + '/view' };
   });
 }

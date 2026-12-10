@@ -1,4 +1,4 @@
-import { establishmentRequest } from './establishments.ts';
+import { establishmentRequest } from './registration.ts';
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { jpegDimensions, supportsCarteraText } from './carteraPdf.ts';
@@ -173,7 +173,7 @@ async function submission(request: IncomingMessage, response: ServerResponse) {
   }
 }
 
-export const carterasServer = createServer((request, response) => {
+export const carterasServer = createServer({ requestTimeout: 0 }, (request, response) => {
   if (request.url?.startsWith('/api/carteras/establecimientos/')) {
     return void establishmentRequest(request, response, publicOrigin);
   }

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agenda tu cita | Aprobación 360°</title>
+  <link rel="stylesheet" href="/src/site.css">
+</head>
+<body class="public-page">
+  <main class="shell appointment-page">
+    <a href="/#contactanos" data-volver>Volver</a>
+    <h1>Agenda tu cita</h1>
+    <form id="formulario-cita">
+      <div class="field"><label for="cita-nombre">Primer nombre</label><input id="cita-nombre" name="nombre" autocomplete="given-name" placeholder="Ej. Juan" maxlength="100" required></div>
+      <div class="field"><label for="cita-apellido">Primer apellido</label><input id="cita-apellido" name="apellido" autocomplete="family-name" placeholder="Ej. González" maxlength="100" required></div>
+      <div class="field"><label for="cita-cedula">Número de cédula</label><input id="cita-cedula" name="cedula" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="Número de cédula válido" required></div>
+      <div class="field"><label for="cita-correo">Email</label><input id="cita-correo" name="correo" type="email" autocomplete="email" placeholder="juan@ejemplo.com" maxlength="160" required></div>
+      <div class="field"><label for="cita-celular">Número de celular</label><input id="cita-celular" name="celular" type="tel" autocomplete="tel-national" value="09" pattern="09[0-9]{8}" maxlength="10" required></div>
+      <div class="form-actions">
+        <button class="text-button" id="cita-limpiar" type="button">Limpiar información llenada</button>
+        <button type="submit">Enviar información</button>
+      </div>
+      <p id="cita-estado" class="form-status" role="status"></p>
+    </form>
+  </main>
+  <script type="module" src="/src/public-site.js"></script>
+</body>
+</html>

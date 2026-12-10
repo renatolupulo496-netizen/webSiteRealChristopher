@@ -1,12 +1,70 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Registrar establecimiento | Aprobación 360°</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/establishments/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registrar establecimiento | Aprobación 360°</title>
+  <link rel="stylesheet" href="/src/site.css">
+</head>
+<body class="registration-page">
+  <main class="registration-sheet">
+    <a href="/#registro">Volver a la página principal</a>
+    <h1>Formulario Web de Registro y Renovación de Establecimiento</h1>
+    <p class="registration-summary">Estructura final del formulario digital para carga en página web, organizada por bloques de información general, tablas dinámicas, secciones condicionales según el tipo de trámite y carga de documentos habilitantes.</p>
+    <form id="registro-establecimiento">
+      <fieldset>
+        <legend>Tipo de Trámite a Realizar (Selección Obligatoria)</legend>
+        <div class="choice-row">
+          <label><input type="radio" name="tipo" value="primera" required> Es Primera Vez</label>
+          <label><input type="radio" name="tipo" value="renovacion" required> Es Renovación</label>
+        </div>
+        <p class="note">Al seleccionar una de estas dos opciones en la web, las secciones de Municipio, ACESS y Plataformas Complementarias mostrarán automáticamente únicamente los campos que corresponden al trámite elegido.</p>
+      </fieldset>
+      <section aria-labelledby="datos-generales">
+        <h2 id="datos-generales">1. Datos Generales del Establecimiento y Solicitante</h2>
+        <div class="table-caption caption-pair"><span>Identificación Tributaria y del Solicitante</span><span>Datos Comerciales y de Ubicación</span></div>
+        <div class="form-grid" id="campos-generales"></div>
+      </section>
+      <section aria-labelledby="responsables">
+        <h2 id="responsables">2. Responsables del Establecimiento</h2>
+        <div class="table-caption caption-pair"><span>Nombres Completos</span><span>Documento de Identidad</span></div>
+        <div class="form-grid" id="campos-responsables"></div>
+      </section>
+      <section aria-labelledby="operacion">
+        <h2 id="operacion">3. Detalle Operativo, Personal e Infraestructura (Tablas Dinámicas «+ Agregar fila»)</h2>
+        <p>Cada tabla cuenta con un botón «+ Agregar fila» para registrar tantos ítems como necesites.</p>
+        <div id="tablas-registro"></div>
+      </section>
+      <section aria-labelledby="municipio" data-conditional hidden>
+        <h2 id="municipio">4. Municipio (Campos Condicionales según Tipo de Trámite)</h2>
+        <div id="campos-municipio"></div>
+      </section>
+      <section aria-labelledby="acess" data-conditional hidden>
+        <h2 id="acess">5. ACESS (Campos Condicionales según Tipo de Trámite)</h2>
+        <div id="campos-acess"></div>
+      </section>
+      <section aria-labelledby="plataformas" data-conditional hidden>
+        <h2 id="plataformas">6. Plataformas Complementarias: RUES, Moodle ACESS y EMGIRS</h2>
+        <p class="note">Los campos de esta sección son opcionales.</p>
+        <div class="table-caption">Credenciales de Plataformas (Opcionales)</div>
+        <div id="campos-plataformas"></div>
+      </section>
+      <section aria-labelledby="documentos">
+        <h2 id="documentos">7. Subir Documentos (Aplica para todos: Primera Vez y Renovación)</h2>
+        <p>Puedes seleccionar un archivo o tomar una foto para cada documento.</p>
+        <table class="attachments">
+          <thead><tr><th>Documento Requerido</th><th class="format-cell">Formato Permitido</th><th class="file-cell">Acción en la Web</th></tr></thead>
+          <tbody id="adjuntos-registro"></tbody>
+        </table>
+      </section>
+      <div class="form-actions">
+        <button type="reset" class="secondary">Limpiar información llenada</button>
+        <button type="button" id="cancelar-registro" class="secondary">Cancelar</button>
+        <button type="submit" id="enviar-registro">Enviar información</button>
+      </div>
+      <p id="registro-estado" class="form-status" role="status"></p>
+    </form>
+  </main>
+  <script type="module" src="/src/registration.js"></script>
+</body>
 </html>

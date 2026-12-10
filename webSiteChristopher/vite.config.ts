@@ -8,7 +8,12 @@ export default defineConfig(() => {
     plugins: [react(), tailwindcss()],
     build: {
       rolldownOptions: {
-        input: ['index.html', 'establecimientos.html', 'registro-establecimiento.html', 'seccion-establecimiento.html'],
+        input: [
+          'index.html', 'registro-establecimiento.html', 'agenda-tu-cita.html',
+          'permiso-acess.html', 'permiso-luae.html', 'permiso-luf.html',
+          'salud-ocupacional.html', 'seguridad-trabajo.html', 'consultoria-ambiental.html',
+          'faq-sanitaria.html', 'faq-ambiente-trabajo.html', 'faq-seguridad-social.html',
+        ],
       },
     },
     resolve: {

@@ -1,22 +1,179 @@
 <!doctype html>
-<html lang="es" class="scroll-smooth">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>APROBACIÓN 360° | Permisos Sanitarios & Bioseguridad</title>
-    <meta name="description" content="Plataforma integral para gestión y regularización técnica de permisos de funcionamiento sanitario, planes de bioseguridad, acreditación ACESS y bóveda documental para establecimientos de salud." />
-    <meta property="og:title" content="APROBACIÓN 360° | Permisos Sanitarios & Bioseguridad" />
-    <meta property="og:description" content="Plataforma integral para gestión y regularización técnica de permisos de funcionamiento sanitario, planes de bioseguridad, acreditación ACESS y bóveda documental para establecimientos de salud." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-  </head>
-  <body class="bg-[#020408] text-slate-100 font-sans selection:bg-cyan-500 selection:text-black antialiased overflow-x-hidden min-h-screen">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Permisos de funcionamiento | Aprobación 360°</title>
+  <link rel="stylesheet" href="/src/site.css">
+</head>
+<body class="public-page">
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="#inicio">Aprobación 360°</a>
+    <nav aria-label="Navegación principal">
+      <a href="#servicios">Servicios</a>
+      <a href="#registro">Registro de información</a>
+      <a href="#contactanos">Contáctanos</a>
 
+    </nav>
+  </div>
+</header>
+<main id="inicio">
+  <section class="hero">
+    <div class="shell">
+      <h1>APROBACIÓN 360°</h1>
+      <h2>Sobre nosotros</h2>
+      <p id="presentacion">somos una firma consultora multidisciplinaria especializada en Permisos de Salud, ambiental, y Gestión de salud y seguridad laboral de empresas, establecimiento de salud y comercial en el Ecuador. Nos encargamos de todo el ciclo de gestión ante entidades de control (Municipios, ACESS, ARCSA, MAATE, MDT e IESS), eliminando la carga burocrática y garantizando que tu actividad opere con 100% de respaldo normativo</p>
+      <button class="text-button" type="button" aria-expanded="true" aria-controls="presentacion" data-presentacion>Ocultar presentación</button>
+        <figure class="media-card intro-video">
+          <video controls playsinline preload="none" poster="/visitas/experiencia-clientes-video.webp" aria-label="Así se sienten nuestros clientes">
+            <source src="/visitas/experiencia-clientes.mp4" type="video/mp4">
+          </video>
+          <figcaption><strong>Así se sienten nuestros clientes</strong><p>Una profesional comparte su experiencia desde el consultorio donde atiende.</p></figcaption>
+        </figure>
+    </div>
+  </section>
+  <section class="shell site-section" id="servicios">
+    <h2>Servicios</h2>
+    <h3>Permisos de funcionamiento</h3>
+    <div class="service-grid">
+      <article class="service-card">
+          <img class="service-logo" src="/permisos/acess.webp" alt="" width="192" height="96" loading="lazy">
+          <h4>Permiso de ACESS</h4>
+          <p>Asegura la operatividad legal de tu establecimiento de Salud . Brindamos asesoría técnica, documentación, cursos y inspección insitu para garantizar la aprobación del permiso Acess.</p>
+          <div class="actions"><a href="/permiso-acess.html">Ver el proceso paso a paso</a></div>
+        </article><article class="service-card">
+          <img class="service-logo" src="/permisos/arcsa.webp" alt="" width="192" height="96" loading="lazy">
+          <h4>Permiso de ARCSA</h4>
+          <p>Regularizate con el ARCSA tu establecimiento sujeto a control sanitario (alimentos, cosméticos, farmacias, ect). Asegurando buentas practias y opera legalmente</p>
+        </article><article class="service-card">
+          <img class="service-logo" src="/permisos/luae.webp" alt="" width="192" height="96" loading="lazy">
+          <h4>Permiso municipal DMQ LUAE</h4>
+          <p>En Aprobación 360 gestionamos tu PERMISO MUNICIPAL LUAE de principio a fin: desde el análisis de compatibilidad de uso de suelo (ICUS) y la preinspección técnica, hasta la articulación con Bomberos, secretaria de Movilidad, Quito Turismo, EMGIRS y la entrega de tu permiso Aprobado.</p>
+          <div class="actions"><a href="/permiso-luae.html">Descubre cómo gestionamos tu permiso</a></div>
+        </article><article class="service-card">
+          <img class="service-logo" src="/permisos/luf.webp" alt="" width="192" height="96" loading="lazy">
+          <h4>Permiso Rumiñahui LUF</h4>
+          <p>Olvídate de la burocracia, las filas y los reprocesos. En Aprobación 360 nos encargamos de todo el flujo legal, técnico y tributario ante el GAD Municipal de Rumiñahui para que operes con total tranquilidad.</p>
+          <div class="actions"><a href="/permiso-luf.html">Ver el proceso paso a paso</a></div>
+        </article><article class="service-card">
+          <img class="service-logo" src="/permisos/paf.webp" alt="" width="192" height="96" loading="lazy">
+          <h4>Permiso Ministerio del Interior PAF</h4>
+          <p>Gestión y obtención del permiso obligatorio para locales comerciales, de entretenimiento y de atención al público, garantizando el cumplimiento de horarios, condiciones de seguridad y normativas de control y orden público.</p>
+        </article>
+    </div>
+    <h3>Seguridad y salud ocupacional</h3>
+    <div class="service-grid">
+      <article class="service-card">
+        <h4>Salud ocupacional</h4><p> Acompañamos a tu empresa en cada fase técnica y legal de la medicina del trabajo: desde la evaluación física de los trabajadores hasta el reporte de indicadores y programas en el Sistema Único de Trabajo</p>
+        <div class="actions"><a href="/salud-ocupacional.html">Conoce más</a></div>
+      </article>
+      <article class="service-card">
+        <h4>Seguridad e higiene del trabajo</h4><p> Diseñamos e implementamos sistemas de prevención técnica para mitigar accidentes y enfermedades laborales, garantizando ambientes de trabajo seguros y el cumplimiento estricto de la normativa ante el Ministerio del Trabajo (MDT) y el IESS.</p>
+        <div class="actions"><a href="/seguridad-trabajo.html">Conoce más</a></div>
+      </article>
+    </div>
+    <h3>Consultoría ambiental</h3>
+    <ul class="service-topics">
+      <li>Regularización y Permisos Ambientales</li><li>Estudios de Impacto Ambiental (EsIA)</li><li>Planes de Manejo Ambiental (PMA)</li><li>Auditorías Ambientales de Cumplimiento (AAC)</li><li>Informes Ambientales de Cumplimiento (IAC)</li><li>Gestión Integral de Residuos Peligrosos y Especiales</li>
+    </ul>
+              <figure class="media-card">
+          <img src="/visitas/manejo-desechos.webp" alt="Una persona muestra un recipiente rojo junto a una camilla." loading="lazy" decoding="async">
+          <figcaption><strong>Manejo de desechos en el establecimiento</strong><p>La revisión se hace en la propia sala, donde el personal utiliza el recipiente.</p></figcaption>
+        </figure>
+    <div class="actions"><a href="/consultoria-ambiental.html">Ver servicios ambientales</a></div>
+    <details class="work-gallery">
+      <summary>Ver fotos de visitas técnicas</summary>
+      <div class="media-grid">
+        <figure class="media-card">
+          <img src="/visitas/revision-camilla.webp" alt="Dos personas revisan el equipo al lado de una camilla." loading="lazy" decoding="async">
+          <figcaption><strong>Una revisión junto a la camilla</strong><p>Revisar el equipo en la propia sala permite ver cómo se utiliza el espacio.</p></figcaption>
+        </figure>
+        <figure class="media-card">
+          <img src="/visitas/area-quirurgica.webp" alt="Personal con indumentaria clínica junto a una mesa quirúrgica." loading="lazy" decoding="async">
+          <figcaption><strong>Recorrido por el área quirúrgica</strong><p>La ubicación de los equipos y la distribución de la sala se entienden mejor al recorrerla.</p></figcaption>
+        </figure>
+        <figure class="media-card">
+          <img src="/visitas/documentos-recepcion.webp" alt="Dos personas consultan documentos en la recepción de un establecimiento." loading="lazy" decoding="async">
+          <figcaption><strong>Revisión de documentos en recepción</strong><p>Con la carpeta abierta, el equipo puede revisar qué está listo y qué falta por preparar.</p></figcaption>
+        </figure>
+        <figure class="media-card">
+          <img src="/visitas/consultorio-visual.webp" alt="Dos personas revisan una hoja junto a instrumental de atención visual." loading="lazy" decoding="async">
+          <figcaption><strong>Visita a un consultorio de atención visual</strong><p>La documentación se revisa en el mismo espacio donde se usa el instrumental.</p></figcaption>
+        </figure>
+        <figure class="media-card">
+          <img src="/visitas/protocolos-sanitarios.webp" alt="Dos personas revisan una carpeta junto al personal del establecimiento." loading="lazy" decoding="async">
+          <figcaption><strong>Revisión de protocolos</strong><p>El equipo repasa los documentos que describen los procedimientos del establecimiento.</p></figcaption>
+        </figure>
+        <figure class="media-card">
+          <img src="/visitas/conversacion-sala.webp" alt="Tres personas conversan en una sala con camillas." loading="lazy" decoding="async">
+          <figcaption><strong>La visita también sirve para conversar</strong><p>El personal puede explicar cómo usa la sala y plantear dudas durante el recorrido.</p></figcaption>
+        </figure>
+        <figure class="media-card">
+          <img src="/visitas/distribucion-consultorio.webp" alt="Dos personas observan una sala con escritorio, sillas y camilla." loading="lazy" decoding="async">
+          <figcaption><strong>Distribución del consultorio</strong><p>La visita permite ver dónde está cada mueble y cómo se usa el espacio.</p></figcaption>
+        </figure>
+        <figure class="media-card">
+          <img src="/visitas/visita-espacio-infantil.webp" alt="Dos personas acompañan una visita en un espacio con materiales infantiles." loading="lazy" decoding="async">
+          <figcaption><strong>Visita a un espacio infantil</strong><p>Los apuntes del recorrido ayudan a recoger detalles de la rutina y la organización del lugar.</p></figcaption>
+        </figure>
+      </div>
+    </details>
+  </section>
+  <section class="shell site-section" id="registro">
+    <h2>Registro de información</h2>
+    <a class="button" href="/registro-establecimiento.html">Registrar establecimiento</a>
+  </section>
+  <section class="shell site-section" id="contactanos">
+    <h2 class="contact-title">Contáctanos</h2>
+    <a href="https://wa.me/593992908881" target="_blank" rel="noopener noreferrer">Escríbenos al WhatsApp</a>
+    <h2>Agenda tu cita</h2>
+    <a class="button" href="/agenda-tu-cita.html" target="_blank" rel="noopener">Agendar cita</a>
+  </section>
+  <section class="shell site-section" id="preguntas-frecuentes">
+    <h2>Preguntas frecuentes</h2>
+    <div class="faq-grid"><a class="faq-link" href="/faq-sanitaria.html#acess" target="_blank" rel="noopener">¿Qué es ACESS?</a><a class="faq-link" href="/faq-sanitaria.html#arcsa" target="_blank" rel="noopener">¿Qué es ARCSA?</a><a class="faq-link" href="/faq-ambiente-trabajo.html#maate" target="_blank" rel="noopener">¿Qué es MAATE?</a><a class="faq-link" href="/faq-ambiente-trabajo.html#mdt" target="_blank" rel="noopener">¿Qué es MDT?</a><a class="faq-link" href="/faq-seguridad-social.html#iess" target="_blank" rel="noopener">¿Qué es IESS?</a></div>
+  </section>
+  <section class="shell site-section" id="cotizaciones">
+    <h2>Cotizaciones</h2>
+    <a href="#contactanos">Solicitar una cotización</a>
+  </section>
+  <section class="shell site-section" id="casos-de-exito">
+    <h2>Casos de éxito</h2>
+    <div class="media-grid">
+        <figure class="media-card">
+          <img src="/visitas/certificado-odontologico.webp" alt="Una profesional muestra un certificado dentro de su consultorio odontológico." loading="lazy" decoding="async">
+          <figcaption><strong>Permiso de funcionamiento en un consultorio odontológico</strong><p>La profesional muestra el certificado en el mismo espacio donde atiende.</p></figcaption>
+        </figure>
+        <figure class="media-card">
+          <video controls playsinline preload="none" poster="/visitas/permiso-de-funcionamiento-video.webp" aria-label="Certificado de funcionamiento de 2026">
+            <source src="/visitas/permiso-de-funcionamiento.mp4" type="video/mp4">
+          </video>
+          <figcaption><strong>Certificado de funcionamiento de 2026</strong><p>Desde su consultorio, una profesional presenta la carpeta que contiene el certificado.</p></figcaption>
+        </figure>
+        <figure class="media-card">
+          <img src="/visitas/expediente-recepcion.webp" alt="Dos personas muestran una carpeta de documentos en la recepción de un establecimiento." loading="lazy" decoding="async">
+          <figcaption><strong>Documentación en recepción</strong><p>Dos personas abren la carpeta para mostrar los documentos en el propio establecimiento.</p></figcaption>
+        </figure>
+        <figure class="media-card">
+          <video controls playsinline preload="none" poster="/visitas/documentos-en-consulta-video.webp" aria-label="Documentos en la sala de atención">
+            <source src="/visitas/documentos-en-consulta.mp4" type="video/mp4">
+          </video>
+          <figcaption><strong>Documentos en la sala de atención</strong><p>El profesional muestra dos documentos y después los revisa con la persona que lo acompaña.</p></figcaption>
+        </figure>
+        <figure class="media-card">
+          <img src="/visitas/entrega-carpeta.webp" alt="Dos personas sostienen una carpeta abierta en el área de entrenamiento." loading="lazy" decoding="async">
+          <figcaption><strong>El expediente en el lugar de trabajo</strong><p>Una segunda toma del momento en que se muestra la carpeta.</p></figcaption>
+        </figure>
+        <figure class="media-card">
+          <video controls playsinline preload="none" poster="/visitas/doctor-en-consulta-video.webp" aria-label="Desde la consulta del Dr. Ciano Franco">
+            <source src="/visitas/doctor-en-consulta.mp4" type="video/mp4">
+          </video>
+          <figcaption><strong>Desde la consulta del Dr. Ciano Franco</strong><p>El médico habla desde su oficina, con los documentos sobre el escritorio.</p></figcaption>
+        </figure>
+                    </div>
+  </section>
+</main>
+<script type="module" src="/src/public-site.js"></script>
+</body>
+</html>
